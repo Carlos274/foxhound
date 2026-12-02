@@ -2,7 +2,7 @@
 //! the one lane the program picks (`VICTORY_WATER_ALL_WRITE=0`: as built).
 //!
 //! `water_shading:CS_TransmissionVolumetrics_Tiled` (`5dc3b25986622949`) and `_Tiled_LocalLights`
-//! (`6f225b641c5b0708`), the supported build: each 8x8 tile works out its light per depth slab with
+//! (`6f225b641c5b0708`), GTA VI 1.0.2.1: each 8x8 tile works out its light per depth slab with
 //! wave sums, and the lane that holds the tile's farthest depth (found through the least /
 //! greatest depth the group keeps in LDS) stores the column's slices; the values stored are
 //! the sums over the wave, the same in every lane. On a host of 32-lane waves that lane's mask

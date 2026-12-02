@@ -686,7 +686,7 @@ pub fn emit(
         let wide_option = std::env::var_os("VICTORY_WAVE_WIDE");
         // Both archived kernels use one logical wave per group and have
         // validated wave32 PSOs on RTX. Explicit policy wins.
-        // The four transmission volumetrics kernels in build the supported build also
+        // The four transmission volumetrics kernels in build 1.0.2.1 also
         // have LDS reads and writes in a single lane-branch region. Keep
         // this digest-scoped: independent half-waves can't exchange there.
         // The triangle clip's heap defragmentation (`vfx_triangleClip:CS_DefragHeap_
@@ -703,7 +703,7 @@ pub fn emit(
                     | [0x24, 0x12, 0x6c, 0x14, 0xdc, 0x76, 0x19, 0xb0, 0x82, 0xef, 0x57, 0x12, 0x96, 0x03, 0x88, 0x90]
                     | [0x70, 0x99, 0xa5, 0x7f, 0xde, 0xd1, 0x42, 0x61, 0x3b, 0x44, 0xf4, 0x10, 0x46, 0x3d, 0x6b, 0xe6]
                     // Submerged (926c46bab3b86bd6), VolumePortalsOnly (a10179ab7eda0dc3),
-                    // as named in the the supported build archive. The latter digest is from
+                    // as named in the 1.0.2.1 archive. The latter digest is from
                     // trustno1-coder/VIctory-NVIDIA#101.
                     | [0xf1, 0xf1, 0x61, 0xe4, 0x7e, 0xef, 0xa3, 0x64, 0x69, 0x18, 0x39, 0xfd, 0x72, 0x06, 0xcc, 0xf6]
                     | [0x4f, 0xa5, 0x83, 0x20, 0xd7, 0x61, 0xbf, 0x55, 0x81, 0x20, 0xf9, 0x2c, 0x19, 0xd3, 0x84, 0xaa]
@@ -996,7 +996,7 @@ fn loops_wave(native: &NativeProgram) -> bool {
 /// and takes the code behind a loop as code the whole wave runs together. On NVIDIA the lanes
 /// that left a loop early run on as a wave of their own, so a ballot, a first-lane read or an
 /// exchange between the halves of a console wave behind the loop saw a part of the wave.
-/// Seen in `water_shading:CS_TransmissionVolumetrics_GenerateTiles` (the game, build the supported build, capture
+/// Seen in `water_shading:CS_TransmissionVolumetrics_GenerateTiles` (the game, build 1.0.2.1, capture
 /// water2): the tiles with local lights never counted themselves in (the lanes without one
 /// arrived later and wrote "no lane" over their ballot), their list stayed empty and those
 /// tiles of the water kept no light: dark rectangles beside lit objects.

@@ -1,6 +1,6 @@
 //! Lower the wave-wide allocation of two transmission tile lists on wave32.
 //!
-//! `water_shading:CS_TransmissionVolumetrics_GenerateTiles` (the supported build) puts each 8x8
+//! `water_shading:CS_TransmissionVolumetrics_GenerateTiles` (GTA VI 1.0.2.1) puts each 8x8
 //! tile with water in one of two lists (plain, and with local lights) for the tiled light
 //! programs after it. It reserves the list slots for the whole console wave at once: the
 //! first lane adds the wave's count to the list's counter and every lane takes its slot

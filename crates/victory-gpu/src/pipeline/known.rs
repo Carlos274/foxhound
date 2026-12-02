@@ -64,8 +64,8 @@ fn book() -> Option<&'static Mutex<Book>> {
             walk_shaders(&dir, |_, hash, _, _| {
                 shaders.insert(hash);
             }),
-            walk_pipelines(&dir, |_, bytes| {
-                keys.extend(bytes.first_chunk::<16>().copied());
+            walk_pipeline_keys(&dir, |key| {
+                keys.insert(key);
             }),
         ];
         for (file, end) in [SHADERS, PIPELINES].iter().zip(ends) {
@@ -165,6 +165,32 @@ fn walk_shaders(dir: &Path, mut f: impl FnMut(u8, [u8; 32], u64, u32)) -> u64 {
         hash.copy_from_slice(&head[1..33]);
         f(head[0], hash, at + 37, size);
         at += 37 + u64::from(size);
+    }
+    at
+}
+
+/// Visits only the keys needed at startup and returns the end of the last complete entry.
+fn walk_pipeline_keys(dir: &Path, mut f: impl FnMut([u8; 16])) -> u64 {
+    let Ok(file) = std::fs::File::open(dir.join(PIPELINES)) else { return 0 };
+    let len = file.metadata().map_or(0, |m| m.len());
+    let mut file = std::io::BufReader::with_capacity(64 * 1024, file);
+    let mut at = 0;
+    let mut head = [0; 4];
+    while file.read_exact(&mut head).is_ok() {
+        let size = u32::from_le_bytes(head);
+        let end = at + 4 + u64::from(size);
+        if end > len {
+            break;
+        }
+        let mut key = [0; 16];
+        let prefix = (size as usize).min(key.len());
+        if file.read_exact(&mut key[..prefix]).is_err() || file.seek_relative(i64::from(size) - prefix as i64).is_err() {
+            break;
+        }
+        if prefix == key.len() {
+            f(key);
+        }
+        at = end;
     }
     at
 }
@@ -462,14 +488,24 @@ mod tests {
         let dir = std::env::temp_dir().join(format!("victory-known-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         let mut bytes = Vec::new();
-        for n in 0..3u8 {
+        for n in 0..2u8 {
             bytes.extend(20u32.to_le_bytes());
             bytes.extend([n; 20]);
         }
-        std::fs::write(dir.join(PIPELINES), &bytes[..bytes.len() - 5]).unwrap();
-        assert_eq!(count(&dir), 2);
+        // A short but complete entry contributes no key and is not truncated.
+        bytes.extend(3u32.to_le_bytes());
+        bytes.extend([2; 3]);
+        let end = bytes.len() as u64;
+        // The final key is fully readable, but the rest of its entry is torn.
+        bytes.extend(20u32.to_le_bytes());
+        bytes.extend([3; 16]);
+        std::fs::write(dir.join(PIPELINES), &bytes).unwrap();
+        assert_eq!(count(&dir), 3);
         assert_eq!(keys(&dir)[1], "01".repeat(16));
-        assert_eq!(walk_pipelines(&dir, |_, _| ()), 48);
+        assert_eq!(walk_pipelines(&dir, |_, _| ()), end);
+        let mut known = Vec::new();
+        assert_eq!(walk_pipeline_keys(&dir, |key| known.push(key)), end);
+        assert_eq!(known, [[0; 16], [1; 16]]);
         let mut shader = vec![5u8];
         shader.extend([9; 32]);
         shader.extend(4u32.to_le_bytes());

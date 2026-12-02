@@ -304,6 +304,11 @@ unsafe impl Send for Live {}
 
 static LIVE: Mutex<Option<Live>> = Mutex::new(None);
 
+/// Treat a long interruption as a discontinuity for the interpolation history.
+fn interrupted_frame(frame_ms: f32) -> bool {
+    frame_ms.is_finite() && frame_ms >= 250.0
+}
+
 fn live() -> std::sync::MutexGuard<'static, Option<Live>> {
     LIVE.lock().unwrap_or_else(|e| e.into_inner())
 }
@@ -640,7 +645,7 @@ pub(crate) fn before_present(
             jitter_offset: Floats { x: camera.jitter[0], y: camera.jitter[1] },
             motion_vector_scale: Floats { x: camera.motion_scale[0], y: camera.motion_scale[1] },
             frame_time_delta: inputs.frame_ms,
-            reset: camera.reset,
+            reset: camera.reset || interrupted_frame(inputs.frame_ms),
             // As the title gives them to its upscaler (FidelityFX's terms).
             camera_near: camera.near,
             camera_far: camera.far,
@@ -658,6 +663,9 @@ pub(crate) fn before_present(
         let code = unsafe { (ffx.dispatch)(&mut **context, (&raw mut prepare).cast()) };
         if code == OK {
             prepared = true;
+            if prepare.reset && !camera.reset {
+                once!(info, frame_ms = inputs.frame_ms, "FSR 3 frame generation: reset interpolation history after a long frame");
+            }
             once!(
                 info,
                 render = ?camera.render,
@@ -880,6 +888,17 @@ pub(crate) fn line_counts() -> Option<(u64, u64, u64, u64)> {
     (SWAP_CHAIN.load(Relaxed) && due).then(|| {
         (PRESENTS_ON.swap(0, Relaxed), PRESENTS_OFF.swap(0, Relaxed), FAILED.swap(0, Relaxed), HUDLESS_GIVEN.swap(0, Relaxed))
     })
+}
+
+#[cfg(test)]
+#[test]
+fn interpolation_resets_at_a_long_frame_only() {
+    for frame_ms in [33.3, 150.0, 249.99, f32::NAN, f32::INFINITY] {
+        assert!(!interrupted_frame(frame_ms));
+    }
+    for frame_ms in [250.0, 1401.0] {
+        assert!(interrupted_frame(frame_ms));
+    }
 }
 
 #[cfg(test)]

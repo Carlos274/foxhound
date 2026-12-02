@@ -1053,6 +1053,8 @@ const FLAG_CHECKED: u8 = 1 << 0;
 const FLAG_MAPPED: u8 = 1 << 1;
 /// Sentinel index in [`Due::again`] meaning the slot has no [`Checked`] entry.
 const NO_CHECKED: u32 = u32::MAX;
+/// A partial slot can still carry a fingerprint from an older upload.
+const CHECKED_PARTIAL: u32 = 1 << 31;
 
 /// Hot per-slot record in [`TextureQueue::entries`]: packed to 32 bytes so
 /// scanning the queue for due slots touches half as many cache lines, with
@@ -1363,7 +1365,7 @@ impl TextureQueue {
                         if let Some(&checked) = self.checked.get(&e.index) {
                             let pos = due.checked.len() as u32;
                             due.checked.push(checked);
-                            pos
+                            pos | if mapped { CHECKED_PARTIAL } else { 0 }
                         } else {
                             NO_CHECKED
                         }
@@ -1465,28 +1467,38 @@ impl Due {
     /// Up to `max` of them, in the order [`TextureQueue::due`] serves them.
     #[cfg(test)]
     fn order(self, max: usize) -> Vec<(u32, u64)> {
-        self.ordered(max).0
+        self.ordered(max, false).0
     }
 
     /// [`Due::order`], and beside it what [`TextureQueue::checked`] said of
     /// each when they were taken.
-    fn ordered(self, max: usize) -> (Vec<(u32, u64)>, Vec<Option<Checked>>) {
+    fn ordered(self, max: usize, first_uploads: bool) -> (Vec<(u32, u64)>, Vec<Option<Checked>>) {
         if max == 0 {
             return (Vec::new(), Vec::new());
         }
         let Due { mut again, mut fresh, checked } = self;
-        // By the number of the write, counted over the run.
-        if again.len() > max {
-            again.select_nth_unstable_by_key(max, |e| std::cmp::Reverse(e.1));
-            again.truncate(max);
+        // Under backlog, reserve part of the pass for first uploads. Rechecks
+        // without a fingerprint can still need an upload and keep priority.
+        let (urgent, reserve) = if first_uploads && max >= 8 && again.len() + fresh.len() >= 1024 && !fresh.is_empty() {
+            let urgent = again.iter().filter(|entry| entry.2 >= CHECKED_PARTIAL).count();
+            let reserve = if urgent < again.len() { (max / 4).min(fresh.len()).min(max.saturating_sub(urgent)) } else { 0 };
+            (urgent, reserve)
+        } else {
+            (0, 0)
+        };
+        let again_limit = max - reserve;
+        let priority = |entry: &(u32, u64, u32)| (reserve != 0 && entry.2 < CHECKED_PARTIAL, std::cmp::Reverse(entry.1));
+        if again.len() > again_limit {
+            again.select_nth_unstable_by_key(again_limit, priority);
+            again.truncate(again_limit);
         }
-        again.sort_unstable_by_key(|e| std::cmp::Reverse(e.1));
+        again.sort_unstable_by_key(priority);
         let cap = (again.len() + fresh.len()).min(max);
         let mut order: Vec<(u32, u64)> = Vec::with_capacity(cap);
         let mut known: Vec<Option<Checked>> = Vec::with_capacity(cap);
         for &(index, write, checked_pos) in &again {
             order.push((index, write));
-            known.push((checked_pos != NO_CHECKED).then(|| checked[checked_pos as usize]));
+            known.push((checked_pos != NO_CHECKED).then(|| checked[(checked_pos & !CHECKED_PARTIAL) as usize]));
         }
         let need = max - order.len();
         if need > 0 && !fresh.is_empty() {
@@ -1524,6 +1536,20 @@ impl Due {
             }
         }
         known.resize(order.len(), None);
+        if reserve != 0 {
+            // Put a small group of first uploads near the front without
+            // starving fingerprint checks when the time limit cuts the pass.
+            let count = reserve.min(8);
+            let at = (urgent + count * 3).min(again.len());
+            let end = again.len() + count;
+            order[at..end].rotate_left(again.len() - at);
+            known[at..end].rotate_left(again.len() - at);
+            for i in 0..count {
+                let from = (urgent + i * 4 + 3).min(at + i);
+                order[from..=at + i].rotate_right(1);
+                known[from..=at + i].rotate_right(1);
+            }
+        }
         (order, known)
     }
 }
@@ -2665,7 +2691,7 @@ impl HostHeap {
     /// ([`TextureQueue::census`]).
     #[cfg(test)]
     pub(crate) fn texture_slots_due(&self, frame: u64, max: usize) -> (Vec<(u32, u64)>, [u64; 6]) {
-        let (order, _, census) = self.texture_slots_due_known(frame, max);
+        let (order, _, census) = self.texture_slots_due_known(frame, max, false);
         (order, census)
     }
 
@@ -2675,7 +2701,7 @@ impl HostHeap {
     /// [`TextureQueue::checked`] said of it then, read in the same take of
     /// the lock (the pass asked it slot by slot, under the lock each time);
     /// and the queue's counts ([`TextureQueue::census`]).
-    pub(crate) fn texture_slots_due_known(&self, frame: u64, max: usize) -> (Vec<(u32, u64)>, Vec<Option<Checked>>, [u64; 6]) {
+    pub(crate) fn texture_slots_due_known(&self, frame: u64, max: usize, regular: bool) -> (Vec<(u32, u64)>, Vec<Option<Checked>>, [u64; 6]) {
         if max == 0 {
             let census = self.queue(super::queue_site::DUE).census(frame);
             return (Vec::new(), Vec::new(), census);
@@ -2690,7 +2716,9 @@ impl HostHeap {
         self.due_hints[0].store(next_hint(due.again.len()), Ordering::Relaxed);
         self.due_hints[1].store(next_hint(due.fresh.len()), Ordering::Relaxed);
         self.due_hints[2].store(next_hint(due.checked.len()), Ordering::Relaxed);
-        let (order, known) = due.ordered(max);
+        static FIRST_UPLOADS: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
+        let first_uploads = *FIRST_UPLOADS.get_or_init(|| crate::switch::on("VICTORY_TEXTURE_FIRST_UPLOADS"));
+        let (order, known) = due.ordered(max, regular && first_uploads);
         (order, known, census)
     }
 
@@ -7260,14 +7288,14 @@ mod tests {
         q.recheck(31, w31, 5, (0x2000, 4096), 9, 0, 2);
         let w32 = write(&q, 32);
         q.later(32, w32, 2, 4);
-        let (order, known) = q.due_and_census(u64::MAX).0.ordered(100);
+        let (order, known) = q.due_and_census(u64::MAX).0.ordered(100, false);
         assert_eq!(order, q.due(u64::MAX, 100));
         assert_eq!(known.len(), order.len());
         for (&(index, _), knew) in order.iter().zip(&known) {
             assert_eq!(*knew, q.checked(index));
         }
         assert_eq!(known.iter().filter(|k| k.is_some()).count(), 1);
-        let (order, known) = q.due_and_census(u64::MAX).0.ordered(1);
+        let (order, known) = q.due_and_census(u64::MAX).0.ordered(1, false);
         assert_eq!((order.len(), known.len()), (1, 1));
     }
 
@@ -7483,6 +7511,58 @@ mod tests {
         check_invariants(&q);
     }
 
+    #[test]
+    fn busy_pass_keeps_partial_and_checked_slots_and_serves_first_uploads() {
+        let make = || {
+            let mut due = Due::default();
+            for i in 0..32 {
+                due.again.push((i, u64::from(i), NO_CHECKED));
+            }
+            for i in 32..3232 {
+                let pos = due.checked.len() as u32;
+                due.checked.push((u64::from(i), 16, 42, 1, 0));
+                due.again.push((i, u64::from(i), pos | if i == 32 { CHECKED_PARTIAL } else { 0 }));
+            }
+            for i in 3232..5536 {
+                due.fresh.push((i, u64::from(i)));
+            }
+            due
+        };
+        let (before, _) = make().ordered(320, false);
+        let (after, known) = make().ordered(320, true);
+        assert_eq!(after.len(), before.len());
+        assert_eq!(after.iter().take(33).map(|&(slot, _)| slot).collect::<Vec<_>>(), (0..33).rev().collect::<Vec<_>>());
+        assert_eq!(after.iter().take(90).filter(|&&(slot, _)| slot >= 3232).count(), 8);
+        assert_eq!(after.iter().take(90).zip(&known).filter(|(entry, fingerprint)| entry.0 < 3232 && fingerprint.is_some()).count(), 50);
+        assert_eq!(before.iter().take(100).filter(|&&(slot, _)| slot >= 3232).count(), 0);
+        assert_eq!(after.iter().filter(|&&(slot, _)| slot >= 3232).count(), 80);
+        let first: Vec<_> = after.iter().copied().filter(|&(slot, _)| slot >= 3232).take(4).collect();
+        assert_eq!(first, [(5535, 5535), (3232, 3232), (5534, 5534), (3233, 3233)]);
+        let (real_before, _) = make().ordered(4096, false);
+        let (real_after, _) = make().ordered(4096, true);
+        assert_eq!(real_before.iter().take(90).filter(|&&(slot, _)| slot >= 3232).count(), 0);
+        assert_eq!(real_after.iter().take(90).filter(|&&(slot, _)| slot >= 3232).count(), 8);
+        let mut seen = std::collections::HashSet::new();
+        for (&(index, write), checked) in after.iter().zip(known) {
+            assert!(seen.insert(index));
+            assert_eq!(write, u64::from(index));
+            assert_eq!(checked.map(|record| record.0), (32..3232).contains(&index).then_some(write));
+        }
+        let only_rechecks = || {
+            let mut due = make();
+            due.fresh.clear();
+            due
+        };
+        assert_eq!(only_rechecks().ordered(320, true), only_rechecks().ordered(320, false));
+        assert_eq!(make().ordered(7, true), make().ordered(7, false));
+        let mostly_partial = || {
+            let mut due = make();
+            due.again.iter_mut().for_each(|entry| entry.2 = NO_CHECKED);
+            due
+        };
+        assert_eq!(mostly_partial().ordered(320, true), mostly_partial().ordered(320, false));
+    }
+
     /// `Due::ordered` truncation matches a naive full-sort reference across
     /// `again.len() > max`, `fresh.len() > max`, mixed queues, and edge `max`.
     #[test]
@@ -7537,7 +7617,7 @@ mod tests {
             }
         }
         for max in 0..=32 {
-            let got = mixed.due_and_census(20).0.ordered(max);
+            let got = mixed.due_and_census(20).0.ordered(max, false);
             let want = reference(&mixed, 20, max);
             assert_eq!(got, want, "mixed mismatch at max={max}");
         }
@@ -7548,7 +7628,7 @@ mod tests {
             fresh_only.written(200 + ((i * 7) % 23), 1, 0, false);
         }
         for max in 0..=25 {
-            let got = fresh_only.due_and_census(10).0.ordered(max);
+            let got = fresh_only.due_and_census(10).0.ordered(max, false);
             let want = reference(&fresh_only, 10, max);
             assert_eq!(got, want, "fresh-only mismatch at max={max}");
         }
@@ -7561,7 +7641,7 @@ mod tests {
             again_only.recheck(300 + i, w, 4, (0x8000, 4096), u64::from(i) + 1, 0, 1);
         }
         for max in 0..=17 {
-            let got = again_only.due_and_census(10).0.ordered(max);
+            let got = again_only.due_and_census(10).0.ordered(max, false);
             let want = reference(&again_only, 10, max);
             assert_eq!(got, want, "again-only mismatch at max={max}");
         }
@@ -7637,8 +7717,8 @@ mod tests {
         heap_batch.flush(&a);
 
         for at in [50, 60, 100, u64::MAX] {
-            let (oa, ka, ca) = a.texture_slots_due_known(at, 200);
-            let (ob, kb, cb) = b.texture_slots_due_known(at, 200);
+            let (oa, ka, ca) = a.texture_slots_due_known(at, 200, false);
+            let (ob, kb, cb) = b.texture_slots_due_known(at, 200, false);
             assert_eq!(oa, ob, "order mismatch at frame {at}");
             assert_eq!(ka, kb, "known mismatch at frame {at}");
             assert_eq!(ca, cb, "census mismatch at frame {at}");
