@@ -1,0 +1,588 @@
+{
+  "groups": {
+    "Imagem": {
+      "DARNER_MENU_PRESET": {
+        "label": "Predefinição",
+        "options": {
+          "custom": "CUSTOM",
+          "ultra": "ULTRA PERFORMANCE",
+          "low": "LOW",
+          "medium": "MEDIUM",
+          "high": "HIGH",
+          "veryhigh": "VERY HIGH",
+          "max": "MAX (HIGHEST QUALITY)"
+        }
+      },
+      "DARNER_MENU_CONSOLE": {
+        "label": "Console",
+        "options": {
+          "series-x": "SERIES X",
+          "series-s": "SERIES S (FASTER)"
+        }
+      },
+      "DARNER_MENU_S_RES": {
+        "label": "Resolução interna · Series S",
+        "options": {
+          "720": "1280X720 (THE GAME)",
+          "626": "1113X626",
+          "540": "960X540",
+          "360": "640X360 (ARMS FLICKER)"
+        }
+      },
+      "DARNER_MENU_RES": {
+        "label": "Resolução · Series X",
+        "options": {
+          "1440": "2560X1440",
+          "1080to1440": "1920X1080 TO 2560X1440",
+          "4k": "3840X2160"
+        }
+      },
+      "DARNER_MENU_DLSS": {
+        "label": "Escalonamento DLSS",
+        "options": {
+          "quality": "QUALITY",
+          "balanced": "BALANCED",
+          "performance": "PERFORMANCE",
+          "ultraperformance": "ULTRA PERFORMANCE",
+          "dlaa": "DLAA (NATIVE)",
+          "off": "Desligado"
+        }
+      },
+      "DARNER_DLSS_PRESET": {
+        "label": "Modelo DLSS",
+        "options": {
+          "": "DEFAULT",
+          "auto": "AUTO (BY MODE)",
+          "k": "K",
+          "j": "J",
+          "m": "M",
+          "l": "L"
+        }
+      },
+      "DARNER_SHARPEN": {
+        "label": "Nitidez (NIS)",
+        "options": {
+          "0": "Desligado",
+          "0.2": "0.2",
+          "0.35": "0.35",
+          "0.5": "0.5",
+          "0.7": "0.7",
+          "1": "1.0 (MAX)"
+        }
+      },
+      "DARNER_MENU_RT": {
+        "label": "Ray tracing",
+        "options": {
+          "off": "Desligado",
+          "software": "SOFTWARE",
+          "hardware": "HARDWARE"
+        }
+      },
+      "DARNER_ADAPTER": {
+        "label": "Placa de vídeo",
+        "options": {
+          "": "AUTO"
+        }
+      },
+      "DARNER_MENU_FPS": {
+        "label": "Limite de FPS",
+        "options": {
+          "1000": "NONE",
+          "120": "120",
+          "60": "60",
+          "30": "30 (THE GAME)"
+        }
+      }
+    },
+    "Iluminação": {
+      "DARNER_AMBIENT": {
+        "label": "LIGHT ESTIMATE",
+        "options": {
+          "0.8": "0.8",
+          "1": "1",
+          "0.5": "0.5",
+          "": "Desligado"
+        }
+      },
+      "DARNER_SHADOW_LIFT": {
+        "label": "GRAY SHADOW LIFT",
+        "options": {
+          "0": "0% (OFF)",
+          "0.03": "10%",
+          "0.06": "20%",
+          "0.09": "30%",
+          "0.12": "40%",
+          "0.15": "50%",
+          "0.18": "60%",
+          "0.21": "70%",
+          "0.24": "80%",
+          "0.27": "90%",
+          "0.3": "100% (MAX)"
+        }
+      },
+      "DARNER_PROBE_NEUTRAL": {
+        "label": "NEUTRAL PROBE LIGHT",
+        "options": {
+          "0.3": "Ligado",
+          "0": "Desligado"
+        }
+      },
+      "DARNER_AMBIENT_SPECULAR": {
+        "label": "REFLECTION ESTIMATE",
+        "options": {
+          "1": "Ligado",
+          "": "Desligado"
+        }
+      },
+      "DARNER_AMBIENT_AIR": {
+        "label": "FOG CAP",
+        "options": {
+          "1": "1",
+          "1.5": "1.5",
+          "2": "2",
+          "": "NONE"
+        }
+      },
+      "DARNER_WATER_LIGHT": {
+        "label": "WATER LIGHT",
+        "options": {
+          "": "Desligado",
+          "1": "Ligado"
+        }
+      },
+      "DARNER_LEAVE_OUT": {
+        "label": "FACE RELOCATION AND HEAT HAZE",
+        "options": {
+          "02384a60fda6f2d0,731a39171b568298": "LEFT OUT",
+          "": "RUN (SLOWER, SMEARS)"
+        }
+      },
+      "DARNER_PAINTED_EVERY": {
+        "label": "REPAINTED TEXTURES",
+        "options": {
+          "": "Desligado",
+          "1": "EVERY FRAME",
+          "4": "EVERY 4 FRAMES"
+        }
+      }
+    },
+    "Memória e texturas": {
+      "DARNER_WC_NO_BACK": {
+        "label": "SKIP BIG COPY-BACKS",
+        "options": {
+          "1": "Ligado",
+          "": "Desligado"
+        }
+      },
+      "DARNER_INPLACE_VIEW": {
+        "label": "CARD READS GAME MEMORY",
+        "options": {
+          "": "OFF (COPIES)",
+          "1": "PART",
+          "2": "PART AND BUFFERS"
+        }
+      },
+      "DARNER_VRAM_BUDGET_MB": {
+        "label": "Teto de VRAM",
+        "options": {
+          "": "AUTO",
+          "4096": "4 GB",
+          "6144": "6 GB",
+          "8192": "8 GB",
+          "10240": "10 GB",
+          "12288": "12 GB"
+        }
+      },
+      "DARNER_SOFT_VIEWS": {
+        "label": "SOFT VIEWS (NO CUT FREEZES)",
+        "options": {
+          "copies": "Ligado",
+          "": "Desligado"
+        }
+      },
+      "DARNER_TEXTURE_NO_WAIT": {
+        "label": "TEXTURE NO WAIT",
+        "options": {
+          "1": "Ligado",
+          "": "Desligado"
+        }
+      },
+      "DARNER_TEXTURE_QUALITY": {
+        "label": "Qualidade das texturas",
+        "options": {
+          "": "FULL",
+          "high": "HIGH (LESS VIDEO MEMORY)",
+          "medium": "MEDIUM (LESS VIDEO MEMORY)",
+          "half": "HALF (LESS STILL)",
+          "low": "LOW (QUARTER SIZE, LEAST)"
+        }
+      }
+    },
+    "Geração de quadros": {
+      "DARNER_MENU_FG_TYPE": {
+        "label": "Método de geração",
+        "options": {
+          "auto": "AUTO",
+          "dlss": "DLSS",
+          "fsr": "FSR 3 (OLDER CARDS)",
+          "fsr4": "FSR 4 (EXPERIMENTAL)"
+        }
+      },
+      "DARNER_MENU_FRAMEGEN": {
+        "label": "Multiplicador",
+        "options": {
+          "0": "Desligado",
+          "2": "2X",
+          "3": "3X",
+          "4": "4X",
+          "5": "5X",
+          "6": "6X (MOST)"
+        }
+      },
+      "DARNER_MOVIE_GATE": {
+        "label": "FRAME GEN PAUSED IN MOVIES",
+        "options": {
+          "": "Desligado",
+          "1": "Ligado"
+        }
+      },
+      "DARNER_MFG_UNLOCKER": {
+        "label": "MFG UNLOCKER (MOD, RTX 20/30)",
+        "options": {
+          "": "Desligado",
+          "1": "Ligado"
+        }
+      },
+      "DARNER_FORCE_MFG_RTX40": {
+        "label": "FORCE 3X ON RTX 40 (MOD)",
+        "options": {
+          "": "Desligado",
+          "1": "Ligado"
+        }
+      }
+    },
+    "Tela e indicadores": {
+      "DARNER_ADVISOR": {
+        "label": "WHAT LIMITS FPS (F2)",
+        "options": {
+          "0": "Desligado",
+          "1": "Ligado"
+        }
+      },
+      "DARNER_FPS_LINE": {
+        "label": "FPS AT THE TOP",
+        "options": {
+          "1": "Ligado",
+          "0": "Desligado"
+        }
+      },
+      "DARNER_HUD_SIDE": {
+        "label": "FPS AND STATS POSITION",
+        "options": {
+          "left": "TOP LEFT",
+          "right": "TOP RIGHT"
+        }
+      },
+      "DARNER_FULLSCREEN": {
+        "label": "Tela cheia sem borda",
+        "options": {
+          "": "Desligado",
+          "1": "Ligado"
+        }
+      }
+    },
+    "Painel de desempenho": {
+      "DARNER_PANEL": {
+        "label": "STATS PANEL (F3)",
+        "options": {
+          "0": "Desligado",
+          "1": "Ligado"
+        }
+      },
+      "DARNER_PANEL_SEE": {
+        "label": "SEE-THROUGH",
+        "options": {
+          "": "OFF (SOLID)",
+          "25": "25%",
+          "50": "50%",
+          "75": "75%"
+        }
+      },
+      "DARNER_PANEL_FPS": {
+        "label": "FPS AND FRAME TIME",
+        "options": {
+          "": "Visível",
+          "0": "Oculto"
+        }
+      },
+      "DARNER_PANEL_GAME": {
+        "label": "CONSOLE AND BUILD",
+        "options": {
+          "": "Visível",
+          "0": "Oculto"
+        }
+      },
+      "DARNER_PANEL_PICTURE": {
+        "label": "RESOLUTION, DLSS, RAYS",
+        "options": {
+          "": "Visível",
+          "0": "Oculto"
+        }
+      },
+      "DARNER_PANEL_GPU": {
+        "label": "GPU TIME AND DRAWS",
+        "options": {
+          "": "Visível",
+          "0": "Oculto"
+        }
+      },
+      "DARNER_PANEL_MEMORY": {
+        "label": "GAME RAM AND VRAM",
+        "options": {
+          "": "Visível",
+          "0": "Oculto"
+        }
+      },
+      "DARNER_PANEL_CPU": {
+        "label": "CPU USE AND FREE RAM",
+        "options": {
+          "": "Visível",
+          "0": "Oculto"
+        }
+      },
+      "DARNER_PANEL_SPECS": {
+        "label": "PC SPECS (CPU, RAM, GPU)",
+        "options": {
+          "": "Visível",
+          "0": "Oculto"
+        }
+      },
+      "DARNER_PANEL_GRAPHS": {
+        "label": "GRAPHS",
+        "options": {
+          "": "Visível",
+          "0": "Oculto"
+        }
+      },
+      "DARNER_PANEL_COST": {
+        "label": "WHAT THE PANEL COSTS",
+        "options": {
+          "": "Desligado",
+          "1": "Ligado"
+        }
+      }
+    },
+    "Controles": {
+      "DARNER_CONTROLS": {
+        "label": "Modo de controle",
+        "options": {
+          "": "AUTO",
+          "keyboard": "KEYBOARD",
+          "gamepad": "GAMEPAD",
+          "dualsense": "DUALSENSE (NATIVE)"
+        }
+      },
+      "DARNER_MOUSE_CAPTURE": {
+        "label": "MOUSE CAPTURE",
+        "options": {
+          "": "Desligado",
+          "1": "Ligado"
+        }
+      },
+      "DARNER_MNK": {
+        "label": "MOUSE AND KEYBOARD",
+        "options": {
+          "": "Desligado",
+          "1": "Ligado"
+        }
+      },
+      "DARNER_VEHICLE_AUTO_CENTER": {
+        "label": "VEHICLE AUTO-CENTER",
+        "options": {
+          "": "Desligado",
+          "1": "Ligado"
+        }
+      },
+      "DARNER_KEY_STICK_MENU": {
+        "label": "MAP KEY SPEED",
+        "options": {
+          "0.25": "0.25",
+          "0.4": "0.4",
+          "": "0.5 (DEFAULT)",
+          "0.75": "0.75",
+          "1": "1 (FULL)"
+        }
+      },
+      "DARNER_IME_ENGLISH": {
+        "label": "ENGLISH KEYBOARD",
+        "options": {
+          "": "Desligado",
+          "1": "Ligado"
+        }
+      }
+    },
+    "Avançado": {
+      "DARNER_EARLY_DEPTH": {
+        "label": "EARLY DEPTH TEST",
+        "options": {
+          "1": "Ligado",
+          "": "Desligado"
+        }
+      },
+      "DARNER_RELAY": {
+        "label": "RELAY (SPEED, TRIANGLES)",
+        "options": {
+          "2": "2",
+          "1": "1",
+          "0": "Desligado"
+        }
+      },
+      "DARNER_CARD_STEPS": {
+        "label": "CARD STEPS",
+        "options": {
+          "2": "2",
+          "1": "1",
+          "0": "Desligado"
+        }
+      },
+      "DARNER_PLACED_FILLS": {
+        "label": "CONSTANTS AFTER PLACED COPIES",
+        "options": {
+          "": "Desligado",
+          "1": "Ligado"
+        }
+      },
+      "DARNER_NARROW_BARRIERS": {
+        "label": "NARROW GPU BARRIERS",
+        "options": {
+          "": "Desligado",
+          "1": "Ligado"
+        }
+      },
+      "DARNER_INDIRECT_BATCH": {
+        "label": "INDIRECT BATCH",
+        "options": {
+          "2": "2",
+          "1": "1",
+          "0": "Desligado"
+        }
+      },
+      "DARNER_CARD_BUFFERS_MIN_KB": {
+        "label": "CARD COMPARES FROM (KB)",
+        "options": {
+          "64": "64",
+          "1024": "1024"
+        }
+      },
+      "DARNER_PORT_CONSTANTS": {
+        "label": "CONSTANTS HEAP IN PLACE",
+        "options": {
+          "": "Desligado",
+          "1": "Ligado"
+        }
+      },
+      "DARNER_THIN": {
+        "label": "THIN LISTS",
+        "options": {
+          "1": "Ligado",
+          "": "Desligado"
+        }
+      },
+      "DARNER_JOIN_PARTS": {
+        "label": "JOIN PARTS",
+        "options": {
+          "8": "8",
+          "": "1 (OFF)"
+        }
+      },
+      "DARNER_ASYNC_SUBMIT": {
+        "label": "ASYNC SUBMIT (FRAME GEN WITHOUT THIN)",
+        "options": {
+          "": "Desligado",
+          "1": "Ligado"
+        }
+      },
+      "DARNER_REFRESH_ADD_SIFT": {
+        "label": "Filtro Sift",
+        "options": {
+          "1": "Ligado",
+          "0": "Desligado"
+        }
+      }
+    }
+  },
+  "presets": {
+    "ultra": {
+      "DARNER_MENU_CONSOLE": "series-s",
+      "DARNER_MENU_S_RES": "540",
+      "DARNER_MENU_RES": "1080to1440",
+      "DARNER_MENU_DLSS": "performance",
+      "DARNER_MENU_RT": "off",
+      "DARNER_AMBIENT": "",
+      "DARNER_AMBIENT_SPECULAR": "",
+      "DARNER_AMBIENT_AIR": "",
+      "DARNER_PAINTED_EVERY": "",
+      "DARNER_TEXTURE_QUALITY": "low"
+    },
+    "low": {
+      "DARNER_MENU_CONSOLE": "series-s",
+      "DARNER_MENU_S_RES": "540",
+      "DARNER_MENU_RES": "1080to1440",
+      "DARNER_MENU_DLSS": "performance",
+      "DARNER_MENU_RT": "off",
+      "DARNER_AMBIENT": "0.8",
+      "DARNER_AMBIENT_SPECULAR": "1",
+      "DARNER_AMBIENT_AIR": "1",
+      "DARNER_PAINTED_EVERY": "",
+      "DARNER_TEXTURE_QUALITY": "half"
+    },
+    "medium": {
+      "DARNER_MENU_CONSOLE": "series-s",
+      "DARNER_MENU_S_RES": "720",
+      "DARNER_MENU_RES": "1080to1440",
+      "DARNER_MENU_DLSS": "quality",
+      "DARNER_MENU_RT": "off",
+      "DARNER_AMBIENT": "0.8",
+      "DARNER_AMBIENT_SPECULAR": "1",
+      "DARNER_AMBIENT_AIR": "1",
+      "DARNER_PAINTED_EVERY": "",
+      "DARNER_TEXTURE_QUALITY": "half"
+    },
+    "high": {
+      "DARNER_MENU_CONSOLE": "series-x",
+      "DARNER_MENU_RES": "1080to1440",
+      "DARNER_MENU_S_RES": "720",
+      "DARNER_MENU_DLSS": "quality",
+      "DARNER_MENU_RT": "off",
+      "DARNER_AMBIENT": "0.8",
+      "DARNER_AMBIENT_SPECULAR": "1",
+      "DARNER_AMBIENT_AIR": "1",
+      "DARNER_PAINTED_EVERY": "",
+      "DARNER_TEXTURE_QUALITY": "medium"
+    },
+    "veryhigh": {
+      "DARNER_MENU_CONSOLE": "series-x",
+      "DARNER_MENU_RES": "1440",
+      "DARNER_MENU_S_RES": "720",
+      "DARNER_MENU_DLSS": "dlaa",
+      "DARNER_MENU_RT": "software",
+      "DARNER_AMBIENT": "0.8",
+      "DARNER_AMBIENT_SPECULAR": "1",
+      "DARNER_AMBIENT_AIR": "1",
+      "DARNER_PAINTED_EVERY": "",
+      "DARNER_TEXTURE_QUALITY": ""
+    },
+    "max": {
+      "DARNER_MENU_CONSOLE": "series-x",
+      "DARNER_MENU_RES": "4k",
+      "DARNER_MENU_S_RES": "720",
+      "DARNER_MENU_DLSS": "dlaa",
+      "DARNER_MENU_RT": "hardware",
+      "DARNER_AMBIENT": "0.8",
+      "DARNER_AMBIENT_SPECULAR": "1",
+      "DARNER_AMBIENT_AIR": "1",
+      "DARNER_PAINTED_EVERY": "4",
+      "DARNER_TEXTURE_QUALITY": ""
+    }
+  }
+}
